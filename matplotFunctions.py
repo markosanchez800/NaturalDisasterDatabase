@@ -25,52 +25,61 @@ def barChart(df,x,y):
     #with st.container(height=height):
     st.pyplot(fig)
 
-def linePlot(df,x,y):
+def linePlot(df, x, y):
     if y == 'Total Disasters':
-        counts = df[x].value_counts().sort_index()
-        fig, ax = mpl.subplots(figsize=(8, 5))
-        ax.plot(counts.index,counts.values,linestyle='-',marker='o',linewidth=2, color='forestgreen')
+        values = df[x].value_counts().reset_index()
+        values.columns = [x, y]
     else:
-        values = (df.groupby(x)[y].sum().reset_index().sort_values(by=x))
-        st.write(values)
-        fig, ax = mpl.subplots(figsize=(8, 5))
-        ax.plot(values[x], values[y], linestyle='-', marker='o', linewidth=2, color='forestgreen')
-    ax.set_xlabel(f'{x}')
-    ax.set_ylabel(f'{y}')
-    st.title(f'{y} by {x}')
+        values = df.groupby(x)[y].sum().reset_index()
+    if x == 'Year':
+        values = values.sort_values(by=x)
+    else:
+        values = values.sort_values(by=y, ascending=False).head(10)
+    fig, ax = mpl.subplots(figsize=(12, 6))
+    positions = np.arange(len(values))
+    ax.plot(positions, values[y], linestyle='-', marker='o', linewidth=2, color='forestgreen')
+
+    ax.set_xticks(positions)
+    ax.set_xticklabels(values[x].astype(str), rotation=45, ha='right')
+    ax.set_xlabel(x)
+    ax.set_ylabel(y)
+    ax.set_title(f'{y} by {x}')
     fig.tight_layout()
     st.pyplot(fig)
 
 def scatterPlot(df, x, y):
     if y == 'Total Disasters':
-        counts = df[x].value_counts().sort_index()
-        fig, ax = mpl.subplots()
-        ax.scatter(counts.index, counts.values, color='forestgreen', edgecolor='black')
+        values = df[x].value_counts().reset_index()
+        values.columns = [x, y]
     else:
-        values = (df.groupby(x)[y].sum().reset_index().sort_values(by=x))
-        st.write(values)
-        fig, ax = mpl.subplots(figsize=(8, 5))
-        ax.scatter(values[x], values[y], color='forestgreen', edgecolor='black')
-    ax.set_xlabel(f'{x}')
-    ax.set_ylabel(f'{y}')
-    st.title(f'{y} by {x}')
+        values = df.groupby(x)[y].sum().reset_index()
+    if x == 'Year':
+        values = values.sort_values(by=x)
+    else:
+        values = values.sort_values(by=y, ascending=False).head(10)
+    fig, ax = mpl.subplots(figsize=(12, 6))
+    positions = np.arange(len(values))
+    ax.scatter(positions, values[y], color='forestgreen', edgecolor='black')
+    ax.set_xticks(positions)
+    ax.set_xticklabels(values[x].astype(str), rotation=45, ha='right')
+
+    ax.set_xlabel(x)
+    ax.set_ylabel(y)
+    ax.set_title(f'{y} by {x}')
+    fig.tight_layout()
     st.pyplot(fig)
 
-def pieChart(df,x,y):
-    # WANT TO ADD 'OTHER' CATEGORY TO PIE CHART
+def pieChart(df, x, y):
     if y == 'Total Disasters':
-        counts = df[x].value_counts().sort_values(ascending=False).head(5)
-        fig, ax = mpl.subplots(figsize=(9,7 ))
-        ax.pie(counts.values[:5],labels=counts.index[:5],autopct='%1.1f%%', shadow=True,startangle=50, textprops={'fontsize': 8}, labeldistance=1.1)
+        data = df[x].value_counts().head(5)
     else:
-        values = df.groupby(x)[y].sum().reset_index().sort_values(by=y,ascending=False)
-        st.write(values)
-        quantTuple = tuple(values[y][:5])
-        qualTuple = tuple(values[x][:5])
-        fig, ax = mpl.subplots(figsize=(9, 7))
-        ax.pie(quantTuple,labels=qualTuple,autopct='%1.1f%%',shadow=True,startangle=50,textprops={'fontsize':8}, labeldistance=1.1)
+        data = (df.groupby(x)[y].sum().sort_values(ascending=False).head(5))
+
+    fig, ax = mpl.subplots(figsize=(9, 7))
+    wedges, _, _ = ax.pie(data.values, labels=None, autopct='%1.1f%%', startangle=90)
+    ax.legend(wedges, data.index, title=x, loc='center left', bbox_to_anchor=(1, 0.5))
     ax.axis('equal')
-    st.title(f'{y} by {x}')
+    ax.set_title(f'{y} by {x}')
     fig.tight_layout()
     st.pyplot(fig)
 
@@ -78,9 +87,11 @@ def pieChart(df,x,y):
 def disastersByContinent(df):
     counts = df['Continent'].value_counts()
     fig, ax = mpl.subplots(figsize=(9, 7))
-    ax.pie(counts.values,labels=counts.index,autopct='%1.1f%%', shadow=True,startangle=90, textprops={'fontsize': 8}, labeldistance=1.1)
+    wedges, _, _ = ax.pie(counts.values, labels=None, autopct='%1.1f%%', shadow=True, startangle=90)
+    ax.legend(wedges, counts.index, title='Continent', loc='center left', bbox_to_anchor=(1, 0.5))
+
     ax.axis('equal')
-    st.title('Disasters by Continent')
+    ax.set_title('Disasters by Continent')
     fig.tight_layout()
     st.pyplot(fig)
 
