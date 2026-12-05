@@ -28,10 +28,8 @@ def barChart(df,x,y):
 def linePlot(df,x,y):
     if y == 'Total Disasters':
         counts = df[x].value_counts().sort_index()
-        fig, ax = mpl.subplots()
+        fig, ax = mpl.subplots(figsize=(8, 5))
         ax.plot(counts.index,counts.values,linestyle='-',marker='o',linewidth=2, color='forestgreen')
-        for i in range(len(counts)):
-            ax.plot(counts[i].index,counts[i].values,linestyle='-',marker='o',linewidth=2)
     else:
         values = (df.groupby(x)[y].sum().reset_index().sort_values(by=x))
         st.write(values)
@@ -40,6 +38,7 @@ def linePlot(df,x,y):
     ax.set_xlabel(f'{x}')
     ax.set_ylabel(f'{y}')
     st.title(f'{y} by {x}')
+    fig.tight_layout()
     st.pyplot(fig)
 
 def scatterPlot(df, x, y):
@@ -60,27 +59,29 @@ def scatterPlot(df, x, y):
 def pieChart(df,x,y):
     # WANT TO ADD 'OTHER' CATEGORY TO PIE CHART
     if y == 'Total Disasters':
-        counts = df[x].value_counts().sort_values(ascending=False)
-        fig, ax = mpl.subplots()
-        ax.pie(counts.values[:5],labels=counts.index[:5],autopct='%1.1f%%', shadow=True,startangle=50)
+        counts = df[x].value_counts().sort_values(ascending=False).head(5)
+        fig, ax = mpl.subplots(figsize=(9,7 ))
+        ax.pie(counts.values[:5],labels=counts.index[:5],autopct='%1.1f%%', shadow=True,startangle=50, textprops={'fontsize': 8}, labeldistance=1.1)
     else:
         values = df.groupby(x)[y].sum().reset_index().sort_values(by=y,ascending=False)
         st.write(values)
         quantTuple = tuple(values[y][:5])
         qualTuple = tuple(values[x][:5])
-        fig,ax = mpl.subplots()
-        ax.pie(quantTuple,labels=qualTuple,autopct='%1.1f%%',shadow=True,startangle=50,textprops={'fontsize':8})
+        fig, ax = mpl.subplots(figsize=(9, 7))
+        ax.pie(quantTuple,labels=qualTuple,autopct='%1.1f%%',shadow=True,startangle=50,textprops={'fontsize':8}, labeldistance=1.1)
     ax.axis('equal')
     st.title(f'{y} by {x}')
+    fig.tight_layout()
     st.pyplot(fig)
 
 #Pre-Made Charts
 def disastersByContinent(df):
     counts = df['Continent'].value_counts()
-    fig, ax = mpl.subplots()
-    ax.pie(counts.values,labels=counts.index,autopct='%1.1f%%', shadow=True,startangle=90)
+    fig, ax = mpl.subplots(figsize=(9, 7))
+    ax.pie(counts.values,labels=counts.index,autopct='%1.1f%%', shadow=True,startangle=90, textprops={'fontsize': 8}, labeldistance=1.1)
     ax.axis('equal')
     st.title('Disasters by Continent')
+    fig.tight_layout()
     st.pyplot(fig)
 
 def disastersByCountry(df):
