@@ -93,7 +93,7 @@ def disastersByContinent(df):
     ax.axis('equal')
     ax.set_title('Disasters by Continent')
     fig.tight_layout(rect=[0, 0, 0.78, 1])
-    st.pyplot(fig, user_container_width=False)
+    st.pyplot(fig)
 
 def disastersByCountry(df):
     height = 600
