@@ -15,44 +15,7 @@ def loadDisasters(connection):
         f"SELECT rowid AS [Row ID], * FROM {TABLE_NAME}", connection
     )
 
-# Maybe add something where we aggregate disaster types by casualties?
-# Or quantity of disasters by continent/country? 
 def streamlitQuery(connection,year1,year2,country,disaster_subgroup,disaster_type,disaster_subtype,region,continent):
-    #cursor = connection.cursor()
-    '''
-    if (year1 and year2):
-        query = """
-                SELECT *
-                FROM Disasters_1900_2021
-                WHERE Year >= ? AND Year <= ? AND Country LIKE ? AND [Disaster Subgroup] LIKE ? AND [Disaster Type] LIKE ? AND [Disaster Subtype] LIKE ? AND Region LIKE ? AND Continent LIKE ?
-                """
-        params = [year1,year2,country,disaster_subgroup,disaster_type,disaster_subtype,region,continent]
-        cleanedQParams = tuple('%' if p is None else p for p in params)
-    if (year1 and year2 is None):
-        query = """
-                SELECT *
-                FROM Disasters_1900_2021
-                WHERE Year = ? AND Country LIKE ? AND [Disaster Subgroup] LIKE ? AND [Disaster Type] LIKE ? AND [Disaster Subtype] LIKE ? AND Region LIKE ? AND Continent LIKE ?
-                """
-        params = [year1,country,disaster_subgroup,disaster_type,disaster_subtype,region,continent]
-        cleanedQParams = tuple('%' if p is None else p for p in params)
-    if (year1 is None and year2 is None):
-        query = """
-                SELECT *
-                FROM Disasters_1900_2021
-                WHERE Country LIKE ? AND [Disaster Subgroup] LIKE ? AND [Disaster Type] LIKE ? AND [Disaster Subtype] LIKE ? AND Region LIKE ? AND Continent LIKE ?
-                """
-        params = [country,disaster_subgroup,disaster_type,disaster_subtype,region,continent]
-        cleanedQParams = tuple('%' if p is None else p for p in params)
-    if (year1 is None and year2):
-        query = """
-                SELECT *
-                FROM Disasters_1900_2021
-                WHERE Year = ? AND Country LIKE ? AND [Disaster Subgroup] LIKE ? AND [Disaster Type] LIKE ? AND [Disaster Subtype] LIKE ? AND Region LIKE ? AND Continent LIKE ?
-                """
-        params = [year2,country,disaster_subgroup,disaster_type,disaster_subtype,region,continent]
-        cleanedQParams = tuple('%' if p is None else p for p in params)
-    '''
     conditions, params = [], []
 
     if year1 is not None and year2 is not None:
