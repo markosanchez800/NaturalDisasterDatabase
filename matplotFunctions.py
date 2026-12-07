@@ -274,10 +274,3 @@ def deleteDisasterStreamlit():
                     "No disaster was found with that Row ID."
                 )
 
-#Types of possible charts:
-#Disasters by year
-#Disasters by location
-#Types of disasters in locations
-#Fatalities by disaster type
-
-
