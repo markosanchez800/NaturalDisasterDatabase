@@ -77,7 +77,7 @@ def pieChart(df, x, y):
 
     fig, ax = mpl.subplots(figsize=(9, 7))
     wedges, _, _ = ax.pie(data.values, labels=None, autopct='%1.1f%%', startangle=90)
-    ax.legend(wedges, data.index, title=x, loc='center left', bbox_to_anchor=(1, 0.5))
+    ax.legend(wedges, data.index, title=x, loc='center left', bbox_to_anchor=(1, 0.5), fontsize=8)
     ax.axis('equal')
     ax.set_title(f'{y} by {x}')
     fig.tight_layout()
@@ -87,12 +87,12 @@ def pieChart(df, x, y):
 def disastersByContinent(df):
     counts = df['Continent'].value_counts()
     fig, ax = mpl.subplots(figsize=(9, 7))
-    wedges, _, _ = ax.pie(counts.values, labels=None, autopct='%1.1f%%', shadow=True, startangle=90)
-    ax.legend(wedges, counts.index, title='Continent', loc='center left', bbox_to_anchor=(1, 0.5))
+    wedges, _, _ = ax.pie(counts.values, labels=None, autopct='%1.1f%%', startangle=90, radius=0.8)
+    ax.legend(wedges, counts.index.tolist(), title='Continent', loc='center left', bbox_to_anchor=(1, 0.5), fontsize=8)
 
     ax.axis('equal')
     ax.set_title('Disasters by Continent')
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 0.78, 1])
     st.pyplot(fig)
 
 def disastersByCountry(df):
