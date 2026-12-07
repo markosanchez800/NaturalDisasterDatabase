@@ -86,14 +86,14 @@ def pieChart(df, x, y):
 #Pre-Made Charts
 def disastersByContinent(df):
     counts = df['Continent'].value_counts()
-    fig, ax = mpl.subplots(figsize=(9, 7))
-    wedges, _, _ = ax.pie(counts.values, labels=None, autopct='%1.1f%%', shadow=True, startangle=90)
-    ax.legend(wedges, counts.index, title='Continent', loc='center left', bbox_to_anchor=(1, 0.5))
+    fig, ax = mpl.subplots(figsize=(7, 5))
+    wedges, _, _ = ax.pie(counts.values, labels=None, autopct='%1.1f%%', shadow=True, startangle=90, radius=0.8)
+    ax.legend(wedges, counts.index.tolist(), title='Continent', loc='center left', bbox_to_anchor=(1, 0.5), fontsize=9)
 
     ax.axis('equal')
     ax.set_title('Disasters by Continent')
-    fig.tight_layout()
-    st.pyplot(fig)
+    fig.tight_layout(rect=[0, 0, 0.78, 1])
+    st.pyplot(fig, user_container_width=False)
 
 def disastersByCountry(df):
     height = 600
