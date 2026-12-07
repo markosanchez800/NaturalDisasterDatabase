@@ -10,10 +10,16 @@ def beginSQLiteSession():
     connection = sqlite3.connect(DB_NAME)
     return connection
 
+def loadDisasters(connection):
+    return pd.read_sql_query(
+        f"SELECT rowid AS [Row ID], * FROM {TABLE_NAME}", connection
+    )
+
 # Maybe add something where we aggregate disaster types by casualties?
 # Or quantity of disasters by continent/country? 
 def streamlitQuery(connection,year1,year2,country,disaster_subgroup,disaster_type,disaster_subtype,region,continent):
     #cursor = connection.cursor()
+    '''
     if (year1 and year2):
         query = """
                 SELECT *
@@ -46,7 +52,34 @@ def streamlitQuery(connection,year1,year2,country,disaster_subgroup,disaster_typ
                 """
         params = [year2,country,disaster_subgroup,disaster_type,disaster_subtype,region,continent]
         cleanedQParams = tuple('%' if p is None else p for p in params)
-    qdf = pd.read_sql_query(query,connection,params=cleanedQParams)
+    '''
+    conditions, params = [], []
+
+    if year1 is not None and year2 is not None:
+        lo, hi = min(year1, year2), max(year1, year2)
+        conditions.append("Year BETWEEN ? AND ?")
+        params += [lo, hi]
+    elif year1 is not None or year2 is not None:
+        conditions.append("Year = ?")
+        params.append(year1 if year1 is not None else year2)
+
+    filters = {
+        "Country": country,
+        "[Disaster Subgroup]": disaster_subgroup,
+        "[Disaster Type]": disaster_type,
+        "[Disaster Subtype]": disaster_subtype,
+        "Region": region,
+        "Continent": continent,
+    }
+    for column, value in filters.items():
+        if value is not None:
+            conditions.append(f"{column} = ?")
+            params.append(value)
+
+    query = f"SELECT rowid AS [Row ID], * FROM {TABLE_NAME}"
+    if conditions:
+        query += " WHERE " + " AND ".join(conditions)
+    qdf = pd.read_sql_query(query,connection,params=params)
     return(qdf)
 
 
@@ -113,27 +146,29 @@ def getDeadliestDisasters(connection):
     return cursor.fetchall()
 
 # Functions to add a disaster record
-def addDisaster(connection, country, disaster_type, year, total_deaths):
+def addDisaster(connection, country, disaster_type, continent, region, year, total_deaths):
     cursor = connection.cursor()
     cursor.execute(f"""
         INSERT INTO {TABLE_NAME}
-        (Country, [Disaster Type], [Start Year], [Total Deaths])
-        VALUES (?, ?, ?, ?)
-    """, (country, disaster_type, year, total_deaths))
+        (Country, [Disaster Type], Continent, Region, Year, [Total Deaths])
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (country, disaster_type, continent, region, year, total_deaths))
     connection.commit()
     return cursor.lastrowid
 
 # Function to update a disaster record
-def updateDisaster(connection, row_id, country, disaster_type, year, total_deaths):
+def updateDisaster(connection, row_id, country, disaster_type, continent, region, year, total_deaths):
     cursor = connection.cursor()
     cursor.execute(f"""
         UPDATE {TABLE_NAME}
         SET Country = ?,
             [Disaster Type] = ?,
-            [Start Year] = ?,
+            Continent = ?,
+            Region = ?,
+            Year = ?,
             [Total Deaths] = ?
         WHERE rowid = ?
-    """, (country, disaster_type, year, total_deaths, row_id))
+    """, (country, disaster_type, continent, region, year, total_deaths, row_id))
     connection.commit()
     return cursor.rowcount
 

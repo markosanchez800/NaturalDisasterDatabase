@@ -130,6 +130,8 @@ def addDisasterStreamlit():
         # Input fields for the new disaster record
         country = st.text_input("Country")
         disaster_type = st.text_input("Disaster Type")
+        continent = st.text_input("Continent")
+        region = st.text_input("Region")
 
         year = st.number_input(
             "Start Year",
@@ -154,19 +156,22 @@ def addDisasterStreamlit():
             else:
                 connection = sf.beginSQLiteSession()
 
-                row_id = sf.addDisaster(
+                sf.addDisaster(
                     connection,
                     country,
                     disaster_type,
+                    continent,
+                    region,
                     int(year),
                     int(total_deaths)
                 )
 
                 sf.closeSQLiteSession(connection)
-
-                st.success(
-                    f"Disaster added successfully. Row ID: {row_id}"
-                )
+                #st.success(
+                #    f"Disaster added successfully. Row ID: {row_id}"
+                #)
+                st.session_state.flash = 'Disaster added successfully.'
+                st.rerun()
 
 # delete disaster
 def updateDisasterStreamlit():
