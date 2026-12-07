@@ -76,8 +76,8 @@ def pieChart(df, x, y):
         data = (df.groupby(x)[y].sum().sort_values(ascending=False).head(5))
 
     fig, ax = mpl.subplots(figsize=(9, 7))
-    wedges, _, _ = ax.pie(data.values, labels=None, autopct='%1.1f%%', startangle=90, fontsize=8)
-    ax.legend(wedges, data.index, title=x, loc='center left', bbox_to_anchor=(1, 0.5))
+    wedges, _, _ = ax.pie(data.values, labels=None, autopct='%1.1f%%', startangle=90)
+    ax.legend(wedges, data.index, title=x, loc='center left', bbox_to_anchor=(1, 0.5), fontsize=8)
     ax.axis('equal')
     ax.set_title(f'{y} by {x}')
     fig.tight_layout()
