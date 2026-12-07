@@ -76,7 +76,7 @@ def pieChart(df, x, y):
         data = (df.groupby(x)[y].sum().sort_values(ascending=False).head(5))
 
     fig, ax = mpl.subplots(figsize=(9, 7))
-    wedges, _, _ = ax.pie(data.values, labels=None, autopct='%1.1f%%', startangle=90)
+    wedges, _, _ = ax.pie(data.values, labels=None, autopct='%1.1f%%', startangle=90, fontsize=8)
     ax.legend(wedges, data.index, title=x, loc='center left', bbox_to_anchor=(1, 0.5))
     ax.axis('equal')
     ax.set_title(f'{y} by {x}')
@@ -86,9 +86,9 @@ def pieChart(df, x, y):
 #Pre-Made Charts
 def disastersByContinent(df):
     counts = df['Continent'].value_counts()
-    fig, ax = mpl.subplots(figsize=(7, 5))
+    fig, ax = mpl.subplots(figsize=(9, 7))
     wedges, _, _ = ax.pie(counts.values, labels=None, autopct='%1.1f%%', startangle=90, radius=0.8)
-    ax.legend(wedges, counts.index.tolist(), title='Continent', loc='center left', bbox_to_anchor=(1, 0.5), fontsize=9)
+    ax.legend(wedges, counts.index.tolist(), title='Continent', loc='center left', bbox_to_anchor=(1, 0.5), fontsize=8)
 
     ax.axis('equal')
     ax.set_title('Disasters by Continent')
