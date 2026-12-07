@@ -31,6 +31,9 @@ quanvariableTypes = ('Total Deaths','No Injured',"Total Damages ('000 US$)",'Tot
 
 dhf.cleanDataFrame(df19002021)
 
+if 'flash' in st.session_state:
+    st.success(st.session_state.pop('flash'))
+
 # create the SQLite database and table if they don't exist
 connection = sqf.beginSQLiteSession()
 cursor = connection.cursor()
@@ -49,6 +52,8 @@ if table_exists is None:
         if_exists='fail',
         index=False
     )
+
+df19002021 = sqf.loadDisasters(connection)
 
 st.set_page_config(page_title='Natural Disaster Database', layout='wide', initial_sidebar_state='expanded')
 st.title('Natural Disaster Database')
